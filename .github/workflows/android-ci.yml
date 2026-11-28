@@ -1,5 +1,5 @@
-name: Android CI & FOSS Build Check
-
+- name: APK build action
+  uses: maymeow/apk-build-action@v3
 on:
   push:
     branches: [ main, master ]
