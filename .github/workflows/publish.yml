@@ -27,9 +27,13 @@ jobs:
       - name: Prepare release keystore
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "::error::The RELEASE_KEYSTORE_BASE64 repository secret is required to publish an APK."
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] ||
+             [ -z "$RELEASE_KEYSTORE_PASSWORD" ] ||
+             [ -z "$RELEASE_KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are required to publish an APK."
             exit 1
           fi
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
