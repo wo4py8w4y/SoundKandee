@@ -83,6 +83,16 @@ gradle :app:testDebugUnitTest
 
 > **Note:** All environment secrets remain unconfigured/commented out in `.env.example`; SoundKandee operates completely locally with no API keys required.
 
+## Publishing a Signed Release APK
+
+Pushing a tag runs [`.github/workflows/publish.yml`](.github/workflows/publish.yml), which builds a signed release APK, stores it as a workflow artifact, and attaches it to the tag's GitHub release.
+
+Before publishing, add these repository Actions secrets:
+
+- `RELEASE_KEYSTORE_BASE64`: base64-encoded contents of the release JKS keystore
+- `RELEASE_KEYSTORE_PASSWORD`: keystore store password
+- `RELEASE_KEY_PASSWORD`: password for the `upload` key alias
+
 ---
 
 ## Repository Structure
