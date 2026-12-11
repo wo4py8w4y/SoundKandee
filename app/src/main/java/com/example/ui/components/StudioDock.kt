@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,7 @@ fun StudioDock(
     isWideScreen: Boolean,
     onSelectTab: (StudioTab) -> Unit,
     onToggleExpanded: () -> Unit,
+    onToggleZenDockMode: () -> Unit,
     onSelectAudioSource: (AudioSourceType) -> Unit,
     onUpdateDsp: ((DspSettings) -> DspSettings) -> Unit,
     onTapTempo: () -> Unit,
@@ -185,6 +187,19 @@ fun StudioDock(
                         imageVector = if (uiState.dockExpanded) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
                         contentDescription = if (uiState.dockExpanded) "Collapse studio dock" else "Expand studio dock",
                         tint = Color.White,
+                    )
+                }
+            } else {
+                IconButton(
+                    onClick = onToggleZenDockMode,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .testTag("dock_zen_hide_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardDoubleArrowRight,
+                        contentDescription = "Enter Zen Dock mode",
+                        tint = MistSecondary,
                     )
                 }
             }

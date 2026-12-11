@@ -24,6 +24,7 @@
 
 Once GitHub Pages is enabled (either via **Settings → Pages → Deploy from a branch (`main` / `/docs`)** or via the included [GitHub Pages workflow](.github/workflows/pages.yml)):
 
+- **Full Browser Web Studio (WebGL + Web Audio)**: [`docs/studio.html`](docs/studio.html)
 - **Product Microsite & Interactive Web Visualizer**: [`docs/index.html`](docs/index.html)
 - **Complete Architecture & Unusual Code Paths Webpage**: [`docs/architecture.html`](docs/architecture.html)
 - **Markdown Blow-by-Blow Engineering Log**: [`docs/architecture.md`](docs/architecture.md)

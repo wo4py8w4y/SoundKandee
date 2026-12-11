@@ -306,6 +306,54 @@ class ExampleRobolectricTest {
         vm.randomize()
         assertEquals(tokenBefore + 2L, vm.uiState.value.visualTransitionToken)
     }
+
+    @Test
+    fun zen_dock_mode_hides_studio_dock_while_preserving_hud_and_restores_cleanly() {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(100)
+
+        // Initially Studio Dock and HUD are both displayed
+        composeRule.onNodeWithTag("tab_LAYERS").assertIsDisplayed()
+        composeRule.onNodeWithTag("zen_dock_mode_button").assertIsDisplayed()
+
+        // Enter Zen Dock Mode: Studio Dock hides while top HUD & preset stepper stay interactive
+        composeRule.onNodeWithTag("zen_dock_mode_button").performClick()
+        composeRule.mainClock.advanceTimeBy(500)
+
+        composeRule.onNodeWithTag("soundkandee_logo").assertIsDisplayed()
+        composeRule.onNodeWithTag("hud_tap_tempo_btn").assertIsDisplayed()
+        composeRule.onNodeWithTag("next_preset_btn").assertIsDisplayed()
+        composeRule.onNodeWithTag("show_studio_dock_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("tab_LAYERS").assertDoesNotExist()
+
+        // Restoring via floating Studio Dock pill brings the dock back
+        composeRule.onNodeWithTag("show_studio_dock_pill").performClick()
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.onNodeWithTag("tab_LAYERS").assertIsDisplayed()
+        composeRule.onNodeWithTag("show_studio_dock_pill").assertDoesNotExist()
+
+        // Re-enter Zen Dock Mode, then tap active preset pill to jump straight into Presets tab
+        composeRule.onNodeWithTag("zen_dock_mode_button").performClick()
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.onNodeWithTag("tab_PRESETS").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("active_preset_pill").performClick()
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.onNodeWithTag("tab_PRESETS").assertIsDisplayed()
+
+        // Full Zen Mode displays the subtle Exit Zen pill and restores UI when tapped
+        composeRule.onNodeWithTag("zen_mode_button").performClick()
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.onNodeWithTag("exit_zen_mode_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("soundkandee_logo").assertDoesNotExist()
+        composeRule.onNodeWithTag("tab_PRESETS").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("exit_zen_mode_pill").performClick()
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.onNodeWithTag("soundkandee_logo").assertIsDisplayed()
+        composeRule.onNodeWithTag("tab_PRESETS").assertIsDisplayed()
+    }
 }
+
 
 

@@ -9,9 +9,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -37,11 +42,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.ViewSidebar
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Tune
@@ -191,8 +199,12 @@ fun ChromaWaveScreen(
         }
     }
 
-    BackHandler(enabled = uiState.zenMode) {
-        viewModel.toggleZenMode()
+    BackHandler(enabled = uiState.zenMode || uiState.zenDockMode) {
+        if (uiState.zenMode) {
+            viewModel.toggleZenMode()
+        } else {
+            viewModel.setZenDockMode(false)
+        }
     }
 
     BoxWithConstraints(
@@ -378,10 +390,12 @@ fun ChromaWaveScreen(
                             isModified = uiState.hasUnsavedChanges,
                             layerCount = uiState.layers.count { it.enabled },
                             txCount = uiState.transformers.count { it.enabled },
+                            isZenDockMode = uiState.zenDockMode,
                             onPrevPreset = viewModel::switchToPreviousPreset,
                             onNextPreset = viewModel::switchToNextPreset,
                             onOpenPresets = { viewModel.setActiveTab(StudioTab.PRESETS) },
                             onQuickSave = { showSavePresetDialog = true },
+                            onToggleZenDockMode = viewModel::toggleZenDockMode,
                         )
 
                         // Actionable Audio Connect / Error Card when audio is not actively connected
@@ -397,10 +411,82 @@ fun ChromaWaveScreen(
                     }
                 }
 
+                // Subtle floating Exit Zen Mode pill when in full Zen Mode
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = uiState.zenMode,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 40.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(GlassSurface.copy(alpha = 0.72f))
+                            .border(1.dp, LuminousBorder, RoundedCornerShape(999.dp))
+                            .clickable { viewModel.toggleZenMode() }
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .testTag("exit_zen_mode_pill"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.FullscreenExit,
+                            contentDescription = "Exit Zen mode",
+                            tint = ElectricCyan,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = "Exit Zen",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                        )
+                    }
+                }
+
+                // Subtle floating Studio Dock restore pill when in Zen Dock Mode
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = uiState.zenDockMode && !uiState.zenMode,
+                    enter = fadeIn() + slideInVertically { it },
+                    exit = fadeOut() + slideOutVertically { it },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 44.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(GlassSurface.copy(alpha = 0.85f))
+                            .border(1.dp, ElectricCyan.copy(alpha = 0.65f), RoundedCornerShape(999.dp))
+                            .clickable { viewModel.setZenDockMode(false) }
+                            .padding(horizontal = 14.dp, vertical = 9.dp)
+                            .testTag("show_studio_dock_pill"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowUp,
+                            contentDescription = "Show Studio Dock",
+                            tint = ElectricCyan,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = "Studio Dock",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = ElectricCyan,
+                        )
+                    }
+                }
+
                 // Bottom Studio Dock on compact/phone screens
                 if (!isWideScreen) {
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = !uiState.zenMode,
+                        visible = !uiState.zenMode && !uiState.zenDockMode,
                         enter = fadeIn() + slideInVertically { it },
                         exit = fadeOut() + slideOutVertically { it },
                         modifier = Modifier.align(Alignment.BottomCenter),
@@ -414,6 +500,7 @@ fun ChromaWaveScreen(
                             isWideScreen = false,
                             onSelectTab = viewModel::setActiveTab,
                             onToggleExpanded = viewModel::toggleDockExpanded,
+                            onToggleZenDockMode = viewModel::toggleZenDockMode,
                             onSelectAudioSource = requestAudioSource,
                             onUpdateDsp = viewModel::updateDspSettings,
                             onTapTempo = { viewModel.tapTempo() },
@@ -460,57 +547,64 @@ fun ChromaWaveScreen(
             }
 
             // Side Inspector Rail on wide/tablet/foldable screens
-            if (isWideScreen && !uiState.zenMode) {
-                StudioDock(
-                    uiState = uiState,
-                    audioFrame = audioFrame,
-                    tempoSnapshot = tempoSnapshot,
-                    liveValues = viewModel.liveEvaluatedValues,
-                    hasTapHardwareSensor = viewModel.deviceTapDetector.hasHardwareSensor,
-                    isWideScreen = true,
-                    onSelectTab = viewModel::setActiveTab,
-                    onToggleExpanded = viewModel::toggleDockExpanded,
-                    onSelectAudioSource = requestAudioSource,
-                    onUpdateDsp = viewModel::updateDspSettings,
-                    onTapTempo = { viewModel.tapTempo() },
-                    onSetTempoMode = viewModel::setTempoMode,
-                    onSetManualBpm = viewModel::setManualBpm,
-                    onHalveBpm = viewModel::halveBpm,
-                    onDoubleBpm = viewModel::doubleBpm,
-                    onResetBpmMultiplier = viewModel::resetBpmMultiplier,
-                    onSyncDownbeatPhase = viewModel::syncDownbeatPhase,
-                    onUpdateTempoSyncConfig = viewModel::updateTempoSyncConfig,
-                    onUpdateLfoChannel = viewModel::updateLfoChannel,
-                    onAssignQuickLfoTarget = viewModel::assignQuickTargetToLfoBus,
-                    onUpdateSynthFallback = viewModel::updateSynthFallbackConfig,
-                    onUpdateDeviceTap = viewModel::updateDeviceTapConfig,
-                    onSimulateDeviceTapNow = { viewModel.onPhysicalDeviceTapTriggered() },
-                    onLoadPreset = viewModel::loadPreset,
-                    onPrevPreset = viewModel::switchToPreviousPreset,
-                    onNextPreset = viewModel::switchToNextPreset,
-                    onRequestSaveNewPreset = { showSavePresetDialog = true },
-                    onOverwritePreset = { id -> viewModel.overwritePreset(id) },
-                    onDuplicatePreset = { id -> viewModel.duplicatePreset(id) },
-                    onRenamePreset = { id, name, sub -> viewModel.renamePreset(id, name, sub) },
-                    onDeletePreset = { id -> viewModel.deletePreset(id) },
-                    onRevertPreset = { viewModel.revertToActivePreset() },
-                    onUpdatePresetTransition = viewModel::updatePresetTransitionConfig,
-                    onToggleLayerExpanded = viewModel::toggleLayerExpanded,
-                    onAddLayer = viewModel::addLayer,
-                    onDuplicateLayer = viewModel::duplicateLayer,
-                    onRemoveLayer = viewModel::removeLayer,
-                    onMoveLayer = viewModel::moveLayer,
-                    onUpdateLayer = viewModel::updateLayer,
-                    onToggleTransformerExpanded = viewModel::toggleTransformerExpanded,
-                    onAddOrEnableTransformer = viewModel::addOrEnableTransformer,
-                    onRemoveTransformer = viewModel::removeTransformer,
-                    onUpdateTransformer = viewModel::updateTransformer,
-                    onSelectPalette = viewModel::selectPalette,
-                    onUpdateColorEngine = viewModel::updateColorEngine,
-                    onUpdateCustomColor = viewModel::updateCustomColor,
-                    onAddCustomStop = viewModel::addCustomColorStop,
-                    onRemoveCustomStop = viewModel::removeCustomColorStop,
-                )
+            if (isWideScreen) {
+                AnimatedVisibility(
+                    visible = !uiState.zenMode && !uiState.zenDockMode,
+                    enter = fadeIn() + slideInHorizontally { it } + expandHorizontally(),
+                    exit = fadeOut() + slideOutHorizontally { it } + shrinkHorizontally(),
+                ) {
+                    StudioDock(
+                        uiState = uiState,
+                        audioFrame = audioFrame,
+                        tempoSnapshot = tempoSnapshot,
+                        liveValues = viewModel.liveEvaluatedValues,
+                        hasTapHardwareSensor = viewModel.deviceTapDetector.hasHardwareSensor,
+                        isWideScreen = true,
+                        onSelectTab = viewModel::setActiveTab,
+                        onToggleExpanded = viewModel::toggleDockExpanded,
+                        onToggleZenDockMode = viewModel::toggleZenDockMode,
+                        onSelectAudioSource = requestAudioSource,
+                        onUpdateDsp = viewModel::updateDspSettings,
+                        onTapTempo = { viewModel.tapTempo() },
+                        onSetTempoMode = viewModel::setTempoMode,
+                        onSetManualBpm = viewModel::setManualBpm,
+                        onHalveBpm = viewModel::halveBpm,
+                        onDoubleBpm = viewModel::doubleBpm,
+                        onResetBpmMultiplier = viewModel::resetBpmMultiplier,
+                        onSyncDownbeatPhase = viewModel::syncDownbeatPhase,
+                        onUpdateTempoSyncConfig = viewModel::updateTempoSyncConfig,
+                        onUpdateLfoChannel = viewModel::updateLfoChannel,
+                        onAssignQuickLfoTarget = viewModel::assignQuickTargetToLfoBus,
+                        onUpdateSynthFallback = viewModel::updateSynthFallbackConfig,
+                        onUpdateDeviceTap = viewModel::updateDeviceTapConfig,
+                        onSimulateDeviceTapNow = { viewModel.onPhysicalDeviceTapTriggered() },
+                        onLoadPreset = viewModel::loadPreset,
+                        onPrevPreset = viewModel::switchToPreviousPreset,
+                        onNextPreset = viewModel::switchToNextPreset,
+                        onRequestSaveNewPreset = { showSavePresetDialog = true },
+                        onOverwritePreset = { id -> viewModel.overwritePreset(id) },
+                        onDuplicatePreset = { id -> viewModel.duplicatePreset(id) },
+                        onRenamePreset = { id, name, sub -> viewModel.renamePreset(id, name, sub) },
+                        onDeletePreset = { id -> viewModel.deletePreset(id) },
+                        onRevertPreset = { viewModel.revertToActivePreset() },
+                        onUpdatePresetTransition = viewModel::updatePresetTransitionConfig,
+                        onToggleLayerExpanded = viewModel::toggleLayerExpanded,
+                        onAddLayer = viewModel::addLayer,
+                        onDuplicateLayer = viewModel::duplicateLayer,
+                        onRemoveLayer = viewModel::removeLayer,
+                        onMoveLayer = viewModel::moveLayer,
+                        onUpdateLayer = viewModel::updateLayer,
+                        onToggleTransformerExpanded = viewModel::toggleTransformerExpanded,
+                        onAddOrEnableTransformer = viewModel::addOrEnableTransformer,
+                        onRemoveTransformer = viewModel::removeTransformer,
+                        onUpdateTransformer = viewModel::updateTransformer,
+                        onSelectPalette = viewModel::selectPalette,
+                        onUpdateColorEngine = viewModel::updateColorEngine,
+                        onUpdateCustomColor = viewModel::updateCustomColor,
+                        onAddCustomStop = viewModel::addCustomColorStop,
+                        onRemoveCustomStop = viewModel::removeCustomColorStop,
+                    )
+                }
             }
         }
 
@@ -541,10 +635,12 @@ private fun QuickPresetSwitcherBar(
     isModified: Boolean,
     layerCount: Int,
     txCount: Int,
+    isZenDockMode: Boolean,
     onPrevPreset: () -> Unit,
     onNextPreset: () -> Unit,
     onOpenPresets: () -> Unit,
     onQuickSave: () -> Unit,
+    onToggleZenDockMode: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -638,6 +734,38 @@ private fun QuickPresetSwitcherBar(
                 imageVector = Icons.Filled.BookmarkAdd,
                 contentDescription = "Save current configuration as preset",
                 tint = ElectricCyan,
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .padding(end = 4.dp)
+                .defaultMinSize(minHeight = 36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (isZenDockMode) ElectricCyan.copy(alpha = 0.2f) else ElevatedSurface.copy(alpha = 0.8f))
+                .border(
+                    1.dp,
+                    if (isZenDockMode) ElectricCyan else LuminousBorder,
+                    RoundedCornerShape(10.dp),
+                )
+                .clickable { onToggleZenDockMode() }
+                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .testTag("zen_dock_mode_button"),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ViewSidebar,
+                contentDescription = if (isZenDockMode) "Show Studio Dock" else "Enter Zen Dock mode",
+                tint = if (isZenDockMode) ElectricCyan else MistSecondary,
+                modifier = Modifier.size(15.dp),
+            )
+            Text(
+                text = if (isZenDockMode) "Studio" else "Dock",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = if (isZenDockMode) ElectricCyan else MistSecondary,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }

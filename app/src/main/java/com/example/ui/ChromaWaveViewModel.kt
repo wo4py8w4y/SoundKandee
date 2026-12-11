@@ -74,6 +74,7 @@ data class VisualizerUiState(
     val colorEngine: ColorEngineConfig = PresetCatalog.defaultColorEngine(PresetCatalog.presets.first().paletteId),
     val activeTab: StudioTab = StudioTab.LAYERS,
     val dockExpanded: Boolean = true,
+    val zenDockMode: Boolean = false,
     val zenMode: Boolean = false,
     val expandedLayerId: String? = PresetCatalog.presets.first().layers.firstOrNull()?.id,
     val expandedTransformerId: String? = PresetCatalog.presets.first().transformers.firstOrNull()?.id,
@@ -229,11 +230,30 @@ class ChromaWaveViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun setActiveTab(tab: StudioTab) {
-        _uiState.update { it.copy(activeTab = tab, dockExpanded = true) }
+        _uiState.update { it.copy(activeTab = tab, dockExpanded = true, zenDockMode = false) }
     }
 
     fun toggleDockExpanded() {
         _uiState.update { it.copy(dockExpanded = !it.dockExpanded) }
+    }
+
+    fun toggleZenDockMode() {
+        _uiState.update { current ->
+            val nextZenDock = !current.zenDockMode
+            current.copy(
+                zenDockMode = nextZenDock,
+                zenMode = if (nextZenDock) false else current.zenMode,
+            )
+        }
+    }
+
+    fun setZenDockMode(enabled: Boolean) {
+        _uiState.update { current ->
+            current.copy(
+                zenDockMode = enabled,
+                zenMode = if (enabled) false else current.zenMode,
+            )
+        }
     }
 
     fun toggleZenMode() {

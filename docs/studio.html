@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SoundKandee Web Studio — Modular WebGL Audio Visualizer</title>
+  <meta name="description" content="Run SoundKandee directly in your browser: 12 overlapping visual generators, 17 WebGL MilkDrop & post-FX shaders, bounded ScopedParam modulation, BPM tempo sync, 3 Master LFO buses, and real-time Web Audio DSP." />
+  <link rel="icon" type="image/jpeg" href="assets/soundkandee-icon.jpg" />
+  <link rel="stylesheet" href="web-studio/studio.css" />
+</head>
+<body>
+
+  <!-- Full-Bleed Interactive WebGL + Canvas2D Stage -->
+  <main id="stage" aria-label="SoundKandee Live Visualizer Stage">
+    <canvas id="visualizerCanvas"></canvas>
+  </main>
+
+  <!-- Floating Top Studio HUD -->
+  <header class="hud-bar" role="banner">
+    <div class="hud-group">
+      <a href="index.html" class="brand-pill" title="Back to SoundKandee Microsite">
+        <img src="assets/soundkandee-icon.jpg" alt="SoundKandee Kee icon" />
+        <span class="brand-name">Sound<span>Kandee</span></span>
+      </a>
+
+      <div class="preset-stepper" aria-label="Preset Selector">
+        <button type="button" id="hudPrevPreset" title="Previous Preset (←)">‹</button>
+        <span class="preset-name-label" id="hudPresetName">Hyperspace Mandala</span>
+        <button type="button" id="hudNextPreset" title="Next Preset (→)">›</button>
+      </div>
+
+      <div class="beat-leds" aria-label="4-Beat Bar Clock">
+        <span class="beat-led downbeat" id="hudLed0"></span>
+        <span class="beat-led" id="hudLed1"></span>
+        <span class="beat-led" id="hudLed2"></span>
+        <span class="beat-led" id="hudLed3"></span>
+      </div>
+
+      <button type="button" id="hudTapBtn" class="hud-btn active mono" title="Tap Tempo (Spacebar)">
+        TAP <span id="hudBpmReadout">126 BPM</span>
+      </button>
+    </div>
+
+    <div class="hud-group">
+      <button type="button" id="hudSoundBtn" class="hud-btn" title="Toggle Audible Synthetic Idle Music">🔇 Synth</button>
+      <button type="button" id="hudMutateBtn" class="hud-btn" title="Mutate within scopes (M)">Mutate</button>
+      <button type="button" id="hudRandomBtn" class="hud-btn amber" title="Randomize stack preserving locks (R)">Random</button>
+      <button type="button" id="hudZenBtn" class="hud-btn" title="Toggle Zen Mode (Z)">Zen</button>
+      <button type="button" id="hudDockBtn" class="hud-btn" title="Collapse/Expand Studio Dock">Dock</button>
+      <button type="button" id="hudFsBtn" class="hud-btn" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <!-- Subtle Exit Zen Mode Pill -->
+  <button type="button" id="zenExitPill" class="zen-exit-pill" title="Exit Zen Mode (Z or Esc)">
+    Exit Zen Mode (Z)
+  </button>
+
+  <!-- Adaptive Studio Side Rail / Bottom Dock -->
+  <aside class="studio-dock" aria-label="SoundKandee Studio Controls">
+    <nav class="dock-tabs" role="tablist" aria-label="Studio Tabs">
+      <button type="button" class="dock-tab active" data-tab="LAYERS" role="tab">Layers</button>
+      <button type="button" class="dock-tab" data-tab="TRANSFORMERS" role="tab">FX</button>
+      <button type="button" class="dock-tab" data-tab="LFOS" role="tab">Tempo</button>
+      <button type="button" class="dock-tab" data-tab="PALETTES" role="tab">Color</button>
+      <button type="button" class="dock-tab" data-tab="PRESETS" role="tab">Presets</button>
+      <button type="button" class="dock-tab" data-tab="AUDIO_DSP" role="tab">Audio</button>
+    </nav>
+
+    <div class="dock-body" id="dockBody"></div>
+
+    <div class="dock-footer">
+      <span id="dockFooterStatus" class="mono">WebGL GPU Shaders • Ready</span>
+      <a href="index.html" style="color:var(--cyan);text-decoration:none;font-weight:700;">Docs ↗</a>
+    </div>
+  </aside>
+
+  <div id="studioToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="web-studio/studio-ui.js"></script>
+</body>
+</html>
